@@ -7,6 +7,10 @@
   "scope": "./",
   "id": "seyang-jincheon-groupware",
   "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
   "launch_handler": {
     "client_mode": [
       "focus-existing",

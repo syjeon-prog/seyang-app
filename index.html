@@ -44,6 +44,17 @@
   #bar div { display: flex; gap: 8px; margin-top: 10px; }
   #bar button { flex: 1; height: 40px; border-radius: 9px; border: 1px solid #fff; background: transparent; color: #fff; font-size: 13.5px; font-weight: 700; font-family: inherit; }
   #bar button.w { background: #fff; color: #0f172a; }
+  /* PC 에 설치한 앱에서 창 맨 위 제목 줄을 앱이 그리는 방식(창 컨트롤 오버레이)을 켰을 때만: 제목 줄 오른쪽 끝에 새로고침 단추 */
+  #tb { display: none; }
+  @media (display-mode: window-controls-overlay) {
+    body.inapp #tb { display: flex; position: fixed; z-index: 7; left: env(titlebar-area-x, 0px); top: env(titlebar-area-y, 0px); width: env(titlebar-area-width, 100%); height: env(titlebar-area-height, 33px); align-items: center; gap: 8px; padding: 0 2px 0 12px; background: var(--green); color: #fff; font-size: 12.5px; -webkit-app-region: drag; app-region: drag; -webkit-user-select: none; user-select: none; }
+    #tb span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #tb button { -webkit-app-region: no-drag; app-region: no-drag; flex: 0 0 auto; width: 40px; height: 100%; max-height: 34px; border: 0; background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+    #tb button:hover { background: rgba(255,255,255,.18); }
+    #tb svg { width: 16px; height: 16px; display: block; }
+    body.inapp #gw { top: env(titlebar-area-height, 33px); bottom: 0; height: calc(100% - env(titlebar-area-height, 33px)); }
+    #splash { top: env(titlebar-area-height, 33px); }
+  }
 </style>
 </head>
 <body>
@@ -71,6 +82,7 @@
   </section>
 </main>
 </div>
+<div id="tb"><span>진천사업소 그룹웨어 | 세양물류</span><button type="button" id="tbR" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></button></div>
 <div id="bar" hidden>
   그룹웨어 화면이 보이지 않으면 아래에서 골라 주세요.
   <div><button type="button" id="bReload">다시 불러오기</button><button type="button" id="bOld" class="w">브라우저 방식으로 열기</button><button type="button" id="bX" style="flex:0 0 44px" aria-label="닫기">×</button></div>
@@ -107,7 +119,9 @@ var GW_URL = 'https://script.google.com/macros/s/AKfycby_nZBpxYnbrjd-WVXQ0KxnkMl
   window.addEventListener('message', function (e) {
     if (!/(^https:\/\/script\.google\.com$)|(\.googleusercontent\.com$)/.test(e.origin || '')) return;
     if (e.data && e.data.syGw === 'ready') { ok = true; clearTimeout(tBar); bar(false); splash(false); }
+    if (e.data && e.data.syGw === 'reload' && asApp) go(); /* 그룹웨어 안의 새로고침 단추 → 그룹웨어를 처음부터 다시 불러옴 */
   });
+  $('tbR').onclick = function () { if (asApp) go(); };
   $('bReload').onclick = go;
   $('bOld').onclick = function () { location.replace(GW_URL); }; /* 예전 방식: 그룹웨어 주소로 바로 이동 (위에 주소 띠가 보임) */
   $('bX').onclick = function () { bar(false); };
