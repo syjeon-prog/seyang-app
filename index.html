@@ -100,7 +100,7 @@ var GW_URL = 'https://script.google.com/macros/s/AKfycby_nZBpxYnbrjd-WVXQ0KxnkMl
     if (frame) frame.remove();
     frame = document.createElement('iframe'); frame.id = 'gw'; frame.title = '진천사업소 그룹웨어';
     frame.setAttribute('allow', 'camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; web-share');
-    frame.onload = function () { setTimeout(function () { splash(false); }, 1500); clearTimeout(tBar); tBar = setTimeout(function () { if (!ok) bar(true); }, 15000); };
+    frame.onload = function () { setTimeout(function () { splash(false); }, 300); clearTimeout(tBar); tBar = setTimeout(function () { if (!ok) bar(true); }, 15000); };
     frame.src = GW_URL; document.body.insertBefore(frame, document.body.firstChild);
     tBar = setTimeout(function () { if (!ok) { splash(false); bar(true); } }, 30000);
   }
@@ -111,6 +111,9 @@ var GW_URL = 'https://script.google.com/macros/s/AKfycby_nZBpxYnbrjd-WVXQ0KxnkMl
   $('bReload').onclick = go;
   $('bOld').onclick = function () { location.replace(GW_URL); }; /* 예전 방식: 그룹웨어 주소로 바로 이동 (위에 주소 띠가 보임) */
   $('bX').onclick = function () { bar(false); };
+
+  /* 이미 열려 있는 앱의 아이콘을 다시 눌렀을 때: 화면을 새로 불러오지 않고 그대로 둠 (manifest 의 launch_handler: focus-existing 과 짝. 지원하지 않는 기기에서는 아무 일도 없음) */
+  try { if ('launchQueue' in window && window.launchQueue.setConsumer) window.launchQueue.setConsumer(function () {}); } catch (e) {}
 
   if (asApp) {
     $('boot').hidden = false; $('retry').onclick = go;
