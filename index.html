@@ -37,7 +37,9 @@
   [hidden] { display: none !important; }
   /* 앱으로 열었을 때: 그룹웨어를 화면 가득 넣음 (위쪽 주소 띠 없음) */
   body.inapp { display: block; padding: 0; overflow: hidden; background: #fff; }
-  #gw { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  /* --z: PC 화면 배율(스크립트의 GW_ZOOM). 그룹웨어를 1/배율 만큼 크게 그린 뒤 배율만큼 줄여 보여 줌 = 브라우저 화면 배율을 낮춘 것과 같은 모양. --tbh: 창 제목 줄 높이(오버레이를 켰을 때만) */
+  :root { --z: 1; --tbh: 0px; }
+  #gw { position: fixed; left: 0; top: var(--tbh); width: calc(100% / var(--z)); height: calc((100% - var(--tbh)) / var(--z)); transform: scale(var(--z)); transform-origin: 0 0; border: 0; background: #fff; }
   #splash { position: fixed; inset: 0; z-index: 5; background: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; transition: opacity .25s; }
   #splash.off { opacity: 0; pointer-events: none; }
   #bar { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; background: #0f172a; color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
@@ -52,7 +54,7 @@
     #tb button { -webkit-app-region: no-drag; app-region: no-drag; flex: 0 0 auto; width: 40px; height: 100%; max-height: 34px; border: 0; background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
     #tb button:hover { background: rgba(255,255,255,.18); }
     #tb svg { width: 16px; height: 16px; display: block; }
-    body.inapp #gw { top: env(titlebar-area-height, 33px); bottom: 0; height: calc(100% - env(titlebar-area-height, 33px)); }
+    :root { --tbh: env(titlebar-area-height, 33px); }
     #splash { top: env(titlebar-area-height, 33px); }
   }
 </style>
@@ -92,6 +94,8 @@
    이 페이지는 아이콘과 이름만 가진 껍데기이고, 실제 화면은 아래 주소의 그룹웨어입니다 (앱으로 열면 이 화면 안에 넣어 보여 줌).
    그룹웨어 주소(배포 주소)가 바뀌면 GW_URL 한 줄만 고치면 됩니다. 비밀번호 · 연동 키는 여기에 넣지 않습니다. */
 var GW_URL = 'https://script.google.com/macros/s/AKfycby_nZBpxYnbrjd-WVXQ0KxnkMluYk5spdGVnNir-ZQaag59TRw5Svz5oYTZ_l-qKwfbJQ/exec';
+/* PC(창 폭 1000px 이상)에서 그룹웨어를 보여 주는 배율. 0.8 = 브라우저 화면 배율 80% 로 본 것과 같은 크기. 원래 크기로 되돌리려면 1. 휴대폰 · 좁은 창은 항상 1 */
+var GW_ZOOM = 0.8;
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -102,6 +106,8 @@ var GW_URL = 'https://script.google.com/macros/s/AKfycby_nZBpxYnbrjd-WVXQ0KxnkMl
   /* 앱으로 열었을 때: 그룹웨어를 이 화면 안에 넣어 엶 (주소 띠가 없음).
      그룹웨어가 '열렸다'는 신호(syGw: ready)를 보내면 여는 중 화면을 닫음. 신호가 안 오면 아래에 안내 줄을 띄움 */
   var frame = null, ok = false, tBar = 0;
+  function zm() { var z = (window.innerWidth >= 1000 && GW_ZOOM >= 0.5 && GW_ZOOM <= 1) ? GW_ZOOM : 1; document.documentElement.style.setProperty('--z', String(z)); }
+  zm(); window.addEventListener('resize', zm);
   function splash(on) { var w = $('wrap'); w.id = 'wrap'; if (!$('splash')) { var sp = document.createElement('div'); sp.id = 'splash'; w.parentNode.insertBefore(sp, w); sp.appendChild(w); } $('splash').className = on ? '' : 'off'; }
   function bar(on) { $('bar').hidden = !on; }
   function go() {
