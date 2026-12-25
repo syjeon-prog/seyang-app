@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>진천사업소 그룹웨어 | 세양물류</title>
+<meta name="description" content="세양물류 진천사업소 그룹웨어 앱">
+<meta name="theme-color" content="#086e01">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="세양 그룹웨어">
+<style>
+  :root { --green: #086e01; --ink: #0f172a; --mute: #64748b; --line: #e2e8f0; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; color: var(--ink); background: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
+  main { width: 100%; max-width: 360px; text-align: center; }
+  .logo { width: 112px; height: 112px; display: block; margin: 0 auto 18px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.3px; }
+  .sub { color: var(--mute); font-size: 14px; margin: 0 0 28px; }
+  .btn { display: block; width: 100%; height: 50px; border-radius: 12px; border: 1px solid var(--green); background: var(--green); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn.ghost { background: #fff; color: var(--green); margin-top: 10px; }
+  .btn:active { opacity: .85; }
+  .note { margin: 22px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-align: left; font-size: 13.5px; line-height: 1.65; color: #334155; background: #f8fafc; }
+  .note b { color: var(--ink); }
+  .note ol { margin: 6px 0 0; padding-left: 20px; }
+  .msg { font-size: 14px; color: var(--mute); margin: 0; min-height: 22px; }
+  .msg.bad { color: #b91c1c; font-weight: 700; }
+  .spin { width: 26px; height: 26px; margin: 0 auto 12px; border: 3px solid var(--line); border-top-color: var(--green); border-radius: 50%; animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icons/icon-512.png" alt="세양물류 로고" width="112" height="112">
+  <h1>진천사업소 그룹웨어</h1>
+  <p class="sub">세양물류</p>
+
+  <!-- 앱(홈 화면 아이콘)으로 열었을 때: 바로 그룹웨어로 넘어감 -->
+  <section id="boot" hidden>
+    <div class="spin" id="spin"></div>
+    <p class="msg" id="msg">그룹웨어를 여는 중…</p>
+    <button class="btn" id="retry" type="button" hidden style="margin-top:16px">다시 시도</button>
+  </section>
+
+  <!-- 브라우저로 열었을 때: 설치 안내 -->
+  <section id="web" hidden>
+    <button class="btn" id="install" type="button" hidden>앱 설치</button>
+    <button class="btn ghost" id="open" type="button">그룹웨어 열기</button>
+    <div class="note" id="howto">
+      <b>휴대폰에 앱으로 넣기</b>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+</main>
+<script>
+/* 세양물류 진천사업소 그룹웨어 — 휴대폰 앱(홈 화면 설치형)
+   이 페이지는 아이콘과 이름만 가진 껍데기이고, 실제 화면은 아래 주소의 그룹웨어입니다.
+   그룹웨어 주소(배포 주소)가 바뀌면 GW_URL 한 줄만 고치면 됩니다. 비밀번호 · 연동 키는 여기에 넣지 않습니다. */
+var GW_URL = 'https://script.google.com/macros/s/AKfycby_nZBpxYnbrjd-WVXQ0KxnkMluYk5spdGVnNir-ZQaag59TRw5Svz5oYTZ_l-qKwfbJQ/exec';
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var asApp = false;
+  try { asApp = ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return window.matchMedia('(display-mode: ' + m + ')').matches; }) || window.navigator.standalone === true; } catch (e) {}
+  if (/[?&]src=app\b/.test(location.search)) asApp = true;
+
+  function go() {
+    $('retry').hidden = true; $('spin').hidden = false; $('msg').className = 'msg';
+    if (navigator.onLine === false) { $('spin').hidden = true; $('msg').className = 'msg bad'; $('msg').textContent = '인터넷에 연결되어 있지 않습니다. 연결을 확인한 뒤 다시 시도해 주세요.'; $('retry').hidden = false; return; }
+    $('msg').textContent = '그룹웨어를 여는 중…';
+    location.replace(GW_URL); /* replace: 뒤로 가기를 눌러도 이 화면으로 되돌아오지 않음 */
+  }
+
+  if (asApp) {
+    $('boot').hidden = false; $('retry').onclick = go;
+    window.addEventListener('online', function () { if (!$('retry').hidden) go(); });
+    /* 그룹웨어에서 뒤로 가기로 돌아왔을 때(화면이 되살아났을 때)도 다시 엶 */
+    window.addEventListener('pageshow', function (e) { if (e.persisted) go(); });
+    go();
+  } else {
+    $('web').hidden = false;
+    $('open').onclick = function () { location.href = GW_URL; };
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua), steps = ios
+      ? ['Safari 아래쪽의 공유 버튼을 누릅니다.', '[홈 화면에 추가]를 누릅니다.', '홈 화면에 생긴 세양 로고 아이콘으로 엽니다.']
+      : ['위의 [앱 설치] 버튼을 누릅니다. 버튼이 안 보이면 Chrome 오른쪽 위 메뉴(⋮)에서 [홈 화면에 추가] 또는 [앱 설치]를 누릅니다.', '[설치]를 누릅니다.', '홈 화면에 생긴 세양 로고 아이콘으로 엽니다.'];
+    $('steps').innerHTML = steps.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    var dp = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; $('install').hidden = false; });
+    $('install').onclick = function () { if (!dp) return; dp.prompt(); var p = dp; dp = null; $('install').hidden = true; if (p.userChoice && p.userChoice.then) p.userChoice.then(function () {}); };
+    window.addEventListener('appinstalled', function () { $('install').hidden = true; $('howto').innerHTML = '<b>설치했습니다.</b> 홈 화면의 세양 로고 아이콘으로 열어 주세요.'; });
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+})();
+</script>
+</body>
+</html>

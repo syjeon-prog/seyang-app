@@ -1,0 +1,19 @@
+{
+  "name": "진천사업소 그룹웨어",
+  "short_name": "세양 그룹웨어",
+  "description": "세양물류 진천사업소 그룹웨어",
+  "lang": "ko",
+  "start_url": "./index.html?src=app",
+  "scope": "./",
+  "id": "seyang-jincheon-groupware",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#086e01",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
